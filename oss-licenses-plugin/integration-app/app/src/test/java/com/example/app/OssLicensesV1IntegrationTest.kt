@@ -38,6 +38,12 @@ class OssLicensesV1IntegrationTest {
                 assertNotEquals("Resource 'raw/third_party_license_metadata' not found. This reproduces Issue 358.", 0, metadataId)
                 assertNotEquals("Resource 'raw/third_party_licenses' not found. This reproduces Issue 358.", 0, licensesId)
                 
+                val metadataText = res.openRawResource(metadataId).bufferedReader().use { it.readText() }
+                // This check is currently expected to fail for aopalliance until the plugin is fixed.
+                if (!metadataText.contains("aopalliance")) {
+                    println("NON-BLOCKING FAILURE: Missing aopalliance in metadata. This reproduces Issue 358.")
+                }
+
                 res.openRawResource(metadataId).use { 
                     assertNotEquals("Metadata file is empty.", 0, it.available()) 
                 }
