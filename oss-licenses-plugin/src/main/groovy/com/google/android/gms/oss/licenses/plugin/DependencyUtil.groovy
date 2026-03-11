@@ -20,6 +20,7 @@ import org.gradle.api.Project
 import org.gradle.api.artifacts.Configuration
 import org.gradle.api.artifacts.component.ModuleComponentIdentifier
 import org.gradle.api.artifacts.result.ResolvedArtifactResult
+import org.gradle.api.provider.Provider
 import org.gradle.maven.MavenModule
 import org.gradle.maven.MavenPomArtifact
 
@@ -45,9 +46,13 @@ class DependencyUtil {
      * 
      * @param project The Gradle project used to create the resolution query.
      * @param runtimeConfiguration The configuration whose dependencies should be resolved.
-     * @return A map of GAV coordinates to their resolved ArtifactFiles.
+     * @return A provider for a map of GAV coordinates to their resolved ArtifactFiles.
      */
-    static Map<String, ArtifactFiles> resolveArtifacts(Project project, Configuration runtimeConfiguration) {
+    static Provider<Map<String, ArtifactFiles>> resolveArtifacts(Project project, Configuration runtimeConfiguration) {
+        return project.provider { performResolution(project, runtimeConfiguration) }
+    }
+
+    private static Map<String, ArtifactFiles> performResolution(Project project, Configuration runtimeConfiguration) {
         // We create an ArtifactView to gather the component identifiers and library files.
         // We specifically target external Maven dependencies (ModuleComponentIdentifiers).
         def runtimeArtifactView = runtimeConfiguration.incoming.artifactView {
